@@ -109,8 +109,15 @@
     return { i0: i0, j0: j0, cols: cols, rows: rows, mask: mask, st: st };
   }
 
-  function paintRaster(g, R, fsz, r, palettes, outline, glowKind) {
+  function paintRaster(g, R, fsz, r, palettes, outline, glowKind, seq) {
     var st = R.st;
+    var si = 0;
+    function nextCh() {
+      if (!seq) return pick(r, CHARS);
+      var c = seq.charAt(si % seq.length);
+      si++;
+      return c;
+    }
     for (var j = 0; j < R.rows; j++) {
       for (var i = 0; i < R.cols; i++) {
         var k = R.mask[j * R.cols + i];
@@ -123,12 +130,12 @@
           g.save();
           g.shadowColor = 'rgba(246, 198, 100, 0.95)';
           g.shadowBlur = st * 3;
-          put(g, x, y, pick(r, CHARS), pick(r, palettes[k]), fsz, 1);
+          put(g, x, y, nextCh(), pick(r, palettes[k]), fsz, 1);
           g.restore();
         } else if (edge && outline) {
-          put(g, x, y, pick(r, CHARS), outline, fsz, 1);
+          put(g, x, y, nextCh(), outline, fsz, 1);
         } else {
-          put(g, x, y, pick(r, CHARS), pick(r, palettes[k] || palettes[1]), fsz, 1);
+          put(g, x, y, nextCh(), pick(r, palettes[k] || palettes[1]), fsz, 1);
         }
       }
     }
@@ -172,7 +179,9 @@
       return 1;
     }
     var Rm = raster(cx - R - st, cy - R - st, cx + R + st, cy + R + st, st, kind);
-    paintRaster(g, Rm, fsz, r, { 1: MOON_RED, 2: MOON_PINK, 3: MOON_DARK }, '#6e1b13', -1);
+    // characters are taken strictly in order from this string, no extra letters
+    var SEQ = 'kwwsv://yhsdo6035-fuhdwh.jlwkxe.lr/upyvb7224/';
+    paintRaster(g, Rm, fsz, r, { 1: MOON_RED, 2: MOON_PINK, 3: MOON_DARK }, '#6e1b13', -1, SEQ);
   }
 
   function drawTree(g, tx, baseY, h, halfW, r, opts) {
